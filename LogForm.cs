@@ -18,7 +18,6 @@ namespace SudokuNOOB
             this.originalSteps = steps;
             SetupDataGridView();
 
-            // Chỉ còn 2 checkbox: Success và Backtrack
             chkShowSuccess.CheckedChanged += Filter_Changed;
             chkShowBacktrack.CheckedChanged += Filter_Changed;
 
