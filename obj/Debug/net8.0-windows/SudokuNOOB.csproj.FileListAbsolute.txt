@@ -30,3 +30,21 @@ D:\LTDT_project\SudokuNOOB\obj\Debug\net8.0-windows\refint\SudokuNOOB.dll
 D:\LTDT_project\SudokuNOOB\obj\Debug\net8.0-windows\SudokuNOOB.pdb
 D:\LTDT_project\SudokuNOOB\obj\Debug\net8.0-windows\SudokuNOOB.genruntimeconfig.cache
 D:\LTDT_project\SudokuNOOB\obj\Debug\net8.0-windows\ref\SudokuNOOB.dll
+C:\Users\Nguyen Kim Hien\source\repos\LTDT\LTDT_SUDOKU\bin\Debug\net8.0-windows\SudokuNOOB.exe
+C:\Users\Nguyen Kim Hien\source\repos\LTDT\LTDT_SUDOKU\bin\Debug\net8.0-windows\SudokuNOOB.deps.json
+C:\Users\Nguyen Kim Hien\source\repos\LTDT\LTDT_SUDOKU\bin\Debug\net8.0-windows\SudokuNOOB.runtimeconfig.json
+C:\Users\Nguyen Kim Hien\source\repos\LTDT\LTDT_SUDOKU\bin\Debug\net8.0-windows\SudokuNOOB.dll
+C:\Users\Nguyen Kim Hien\source\repos\LTDT\LTDT_SUDOKU\bin\Debug\net8.0-windows\SudokuNOOB.pdb
+C:\Users\Nguyen Kim Hien\source\repos\LTDT\LTDT_SUDOKU\obj\Debug\net8.0-windows\SudokuNOOB.csproj.GenerateResource.cache
+C:\Users\Nguyen Kim Hien\source\repos\LTDT\LTDT_SUDOKU\obj\Debug\net8.0-windows\SudokuNOOB.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Nguyen Kim Hien\source\repos\LTDT\LTDT_SUDOKU\obj\Debug\net8.0-windows\SudokuNOOB.AssemblyInfoInputs.cache
+C:\Users\Nguyen Kim Hien\source\repos\LTDT\LTDT_SUDOKU\obj\Debug\net8.0-windows\SudokuNOOB.AssemblyInfo.cs
+C:\Users\Nguyen Kim Hien\source\repos\LTDT\LTDT_SUDOKU\obj\Debug\net8.0-windows\SudokuNOOB.csproj.CoreCompileInputs.cache
+C:\Users\Nguyen Kim Hien\source\repos\LTDT\LTDT_SUDOKU\obj\Debug\net8.0-windows\SudokuNOOB.sourcelink.json
+C:\Users\Nguyen Kim Hien\source\repos\LTDT\LTDT_SUDOKU\obj\Debug\net8.0-windows\SudokuNOOB.dll
+C:\Users\Nguyen Kim Hien\source\repos\LTDT\LTDT_SUDOKU\obj\Debug\net8.0-windows\refint\SudokuNOOB.dll
+C:\Users\Nguyen Kim Hien\source\repos\LTDT\LTDT_SUDOKU\obj\Debug\net8.0-windows\SudokuNOOB.pdb
+C:\Users\Nguyen Kim Hien\source\repos\LTDT\LTDT_SUDOKU\obj\Debug\net8.0-windows\SudokuNOOB.genruntimeconfig.cache
+C:\Users\Nguyen Kim Hien\source\repos\LTDT\LTDT_SUDOKU\obj\Debug\net8.0-windows\ref\SudokuNOOB.dll
+C:\Users\Nguyen Kim Hien\source\repos\LTDT\LTDT_SUDOKU\obj\Debug\net8.0-windows\SudokuNOOB.LogForm.resources
+C:\Users\Nguyen Kim Hien\source\repos\LTDT\LTDT_SUDOKU\obj\Debug\net8.0-windows\SudokuNOOB.MainForm.resources
