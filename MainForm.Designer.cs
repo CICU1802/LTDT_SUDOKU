@@ -1,8 +1,25 @@
 ﻿namespace SudokuNOOB
 {
-    partial class MainForm // <--- ĐÃ ĐỔI TÊN THÀNH MainForm
+    partial class MainForm
     {
         private System.ComponentModel.IContainer components = null;
+        private System.Windows.Forms.Panel panelSudokuGrid;
+        private System.Windows.Forms.Panel panelControls;
+        private System.Windows.Forms.Label lblTitle;
+        private System.Windows.Forms.Button btnSolve;
+        private System.Windows.Forms.Button btnHint;
+        private System.Windows.Forms.Button btnNewGame;
+        private System.Windows.Forms.ComboBox cmbDifficulty;
+        private System.Windows.Forms.Label lblDifficulty;
+        private System.Windows.Forms.Label lblHintsRemaining;
+        private System.Windows.Forms.Label lblMistakesRemaining;
+        private System.Windows.Forms.Label lblTimer;
+        private System.Windows.Forms.Label lblDifficultyLabel;
+        private System.Windows.Forms.Panel panelStatus;
+        private System.Windows.Forms.Timer gameTimer;
+        private System.Windows.Forms.Button btnViewLogs;
+        private System.Windows.Forms.TrackBar trackBarSpeed;
+        private System.Windows.Forms.Label lblSpeedValue;
 
         protected override void Dispose(bool disposing)
         {
@@ -266,22 +283,6 @@
 
         #endregion
 
-        private System.Windows.Forms.Panel panelSudokuGrid;
-        private System.Windows.Forms.Panel panelControls;
-        private System.Windows.Forms.Label lblTitle;
-        private System.Windows.Forms.Button btnSolve;
-        private System.Windows.Forms.Button btnHint;
-        private System.Windows.Forms.Button btnNewGame;
-        private System.Windows.Forms.ComboBox cmbDifficulty;
-        private System.Windows.Forms.Label lblDifficulty;
-        private System.Windows.Forms.Label lblHintsRemaining;
-        private System.Windows.Forms.Label lblMistakesRemaining;
-        private System.Windows.Forms.Label lblTimer;
-        private System.Windows.Forms.Label lblDifficultyLabel;
-        private System.Windows.Forms.Panel panelStatus;
-        private System.Windows.Forms.Timer gameTimer;
-        private System.Windows.Forms.Button btnViewLogs;
-        private System.Windows.Forms.TrackBar trackBarSpeed;
-        private System.Windows.Forms.Label lblSpeedValue;
+       
     }
 }

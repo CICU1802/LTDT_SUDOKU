@@ -14,12 +14,13 @@ namespace SudokuNOOB
         public LogForm(List<SudokuStep> steps)
         {
             InitializeComponent();
-
             this.originalSteps = steps;
             SetupDataGridView();
 
             chkShowSuccess.CheckedChanged += Filter_Changed;
             chkShowBacktrack.CheckedChanged += Filter_Changed;
+            chkShowDelete.CheckedChanged += Filter_Changed;
+            chkShowAnalysis.CheckedChanged += Filter_Changed;
 
             ApplyFilter();
         }
@@ -31,7 +32,6 @@ namespace SudokuNOOB
             dgvLogs.ColumnHeadersDefaultCellStyle.BackColor = Color.LightGray;
             dgvLogs.EnableHeadersVisualStyles = false;
 
-            // Tô màu các dòng theo loại hành động
             dgvLogs.DataBindingComplete += (s, e) =>
             {
                 foreach (DataGridViewRow row in dgvLogs.Rows)
@@ -39,32 +39,35 @@ namespace SudokuNOOB
                     var item = row.DataBoundItem as SudokuStep;
                     if (item == null) continue;
 
+                    row.DefaultCellStyle.Font = new Font("Segoe UI", 10);
+
                     switch (item.HanhDong)
                     {
-                        case "QUAY LUI":
-                            row.DefaultCellStyle.BackColor = Color.MistyRose;
-                            row.DefaultCellStyle.ForeColor = Color.Red;
-                            break;
-
                         case "Điền số":
-                            row.DefaultCellStyle.BackColor = Color.Honeydew;
+                            row.DefaultCellStyle.BackColor = Color.Honeydew; 
                             row.DefaultCellStyle.ForeColor = Color.Blue;
                             break;
 
+                        case "Xóa":
+                            row.DefaultCellStyle.BackColor = Color.LavenderBlush; 
+                            row.DefaultCellStyle.ForeColor = Color.DarkRed;
+                            break;
+
+                        case "Quay lui":
+                            row.DefaultCellStyle.BackColor = Color.MistyRose; 
+                            row.DefaultCellStyle.ForeColor = Color.Red;
+                            break;
+
                         case "Phân tích":
-                            row.DefaultCellStyle.BackColor = Color.AliceBlue;
+                            row.DefaultCellStyle.BackColor = Color.WhiteSmoke; 
                             row.DefaultCellStyle.ForeColor = Color.Black;
-                            row.DefaultCellStyle.Font = new Font("Segoe UI", 10, FontStyle.Italic);
                             break;
                     }
                 }
             };
         }
 
-        private void Filter_Changed(object sender, EventArgs e)
-        {
-            ApplyFilter();
-        }
+        private void Filter_Changed(object sender, EventArgs e) { ApplyFilter(); }
 
         private void ApplyFilter()
         {
@@ -72,19 +75,15 @@ namespace SudokuNOOB
 
             var filteredList = originalSteps.Where(step =>
             {
-                // Luôn hiển thị bước phân tích
-                if (step.HanhDong == "Phân tích") return true;
-
-                // Lọc theo checkbox
+                if (step.HanhDong == "Phân tích" && chkShowAnalysis.Checked) return true;
                 if (step.HanhDong == "Điền số" && chkShowSuccess.Checked) return true;
-                if (step.HanhDong == "QUAY LUI" && chkShowBacktrack.Checked) return true;
-
+                if (step.HanhDong == "Xóa" && chkShowDelete.Checked) return true;
+                if (step.HanhDong == "Quay lui" && chkShowBacktrack.Checked) return true;
                 return false;
             }).ToList();
 
             dgvLogs.DataSource = null;
             dgvLogs.DataSource = filteredList;
-
             this.Text = $"Nhật Ký Giải Thuật - Đang hiện {filteredList.Count} / {originalSteps.Count} bước";
         }
     }

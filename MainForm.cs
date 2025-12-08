@@ -9,19 +9,16 @@ namespace SudokuNOOB
 {
     public partial class MainForm : Form
     {
-        // Màu sắc giao diện
         private readonly Color ColorSuccess = Color.LightGreen;
         private readonly Color ColorBacktrack = Color.LightPink;
         private readonly Color ColorTextNormal = Color.FromArgb(52, 73, 94);
         private readonly Color ColorTextSolved = Color.Blue;
 
-        // Dữ liệu game
         private TextBox[,] sudokuCells = new TextBox[9, 9];
         private int[,] solutionBoard = new int[9, 9];
         private int[,] initialBoard = new int[9, 9];
         private List<SudokuStep> stepHistory = new List<SudokuStep>();
 
-        // Trạng thái game
         private int hintsRemaining = 3;
         private int mistakesRemaining = 3;
         private string currentDifficulty = "Trung Bình";
@@ -44,7 +41,7 @@ namespace SudokuNOOB
             };
         }
 
-        #region Khởi tạo giao diện
+        #region 1. KHỞI TẠO GIAO DIỆN
 
         private void SetupUI()
         {
@@ -73,32 +70,21 @@ namespace SudokuNOOB
 
         private TextBox CreateSingleCell(int row, int col, int size, int padding)
         {
-            TextBox cell = new TextBox
-            {
-                Size = new Size(size, size),
-                Font = new Font("Bahnschrift", 20F, FontStyle.Bold),
-                TextAlign = HorizontalAlignment.Center,
-                MaxLength = 1,
-                BorderStyle = BorderStyle.FixedSingle,
-                ForeColor = ColorTextNormal
-            };
-
-            // Vị trí với khoảng cách cho các khối 3x3
-            int x = col * (size + padding) + padding + 5;
-            if (col >= 3) x += 8;
-            if (col >= 6) x += 8;
-
-            int y = row * (size + padding) + padding + 5;
-            if (row >= 3) y += 8;
-            if (row >= 6) y += 8;
+            TextBox cell = new TextBox();
+            int x = col * (size + padding) + padding + 5 + (col >= 3 ? 8 : 0) + (col >= 6 ? 8 : 0);
+            int y = row * (size + padding) + padding + 5 + (row >= 3 ? 8 : 0) + (row >= 6 ? 8 : 0);
 
             cell.Location = new Point(x, y);
+            cell.Size = new Size(size, size);
+            cell.Font = new Font("Bahnschrift", 20F, FontStyle.Bold);
+            cell.TextAlign = HorizontalAlignment.Center;
+            cell.MaxLength = 1;
+            cell.BorderStyle = BorderStyle.FixedSingle;
+            cell.ForeColor = ColorTextNormal;
 
-            // Màu nền xen kẽ cho các khối 3x3
             bool isDarker = ((row / 3) + (col / 3)) % 2 != 0;
             cell.BackColor = isDarker ? Color.FromArgb(240, 244, 247) : Color.White;
 
-            // Đăng ký sự kiện
             cell.KeyPress += Cell_KeyPress;
             cell.TextChanged += Cell_TextChanged;
             cell.Enter += Cell_Enter;
@@ -109,7 +95,7 @@ namespace SudokuNOOB
 
         #endregion
 
-        #region Logic giải thuật
+        #region 2. LOGIC GIẢI THUẬT (CORE SOLVER)
 
         private async void btnSolve_Click(object sender, EventArgs e)
         {
@@ -118,7 +104,6 @@ namespace SudokuNOOB
 
             int[,] board = GetCurrentBoard();
             SudokuGraphSolver solver = new SudokuGraphSolver();
-
             bool isSolved = await solver.SolveVisualAsync(board, OnSolverStep);
 
             FinishSolverState(isSolved);
@@ -127,14 +112,10 @@ namespace SudokuNOOB
 
         private async Task OnSolverStep(int r, int c, int val, string type, string message, string candidates)
         {
-            // Delay cho các bước SUCCESS và BACKTRACK
             if (type != "ANALYSIS" && type != "FAIL")
             {
                 int delay = trackBarSpeed.Value;
-                if (delay > 0)
-                {
-                    await Task.Delay(delay);
-                }
+                if (delay > 0) await Task.Delay(delay);
             }
 
             stepCount++;
@@ -144,26 +125,31 @@ namespace SudokuNOOB
 
         private void RecordStep(int step, int r, int c, int val, string type, string msg, string candidates)
         {
-            string hanhDong = type switch
-            {
-                "SUCCESS" => "Điền số",
-                "BACKTRACK" => "QUAY LUI",
-                "ANALYSIS" => "Phân tích",
-                _ => "Thử"
-            };
+            string hanhDong = "";
+            string giaTri = "";
 
-            string giaTri;
-            if (type == "BACKTRACK")
+            switch (type)
             {
-                giaTri = val == 0 ? "---" : $"Xóa {val}";
-            }
-            else if (type == "ANALYSIS")
-            {
-                giaTri = "---";
-            }
-            else
-            {
-                giaTri = val.ToString();
+                case "SUCCESS":
+                    hanhDong = "Điền số";
+                    giaTri = val.ToString();
+                    break;
+                case "ANALYSIS":
+                    hanhDong = "Phân tích";
+                    giaTri = "---";
+                    break;
+                case "DELETE":
+                    hanhDong = "Xóa";
+                    giaTri = val.ToString();
+                    break;
+                case "BACKTRACK_END":
+                    hanhDong = "Quay lui";
+                    giaTri = "---";
+                    break;
+                default:
+                    hanhDong = "Khác";
+                    giaTri = val.ToString();
+                    break;
             }
 
             stepHistory.Add(new SudokuStep
@@ -181,7 +167,7 @@ namespace SudokuNOOB
         {
             var cell = sudokuCells[r, c];
 
-            if (type == "BACKTRACK")
+            if (type == "DELETE" || type == "BACKTRACK_END")
             {
                 cell.BackColor = ColorBacktrack;
                 cell.Text = "";
@@ -234,20 +220,17 @@ namespace SudokuNOOB
         {
             isAutoSolving = false;
             CleanUpBoardColors();
-
             btnViewLogs.Visible = true;
             btnViewLogs.Text = $"📜 XEM {stepHistory.Count} BƯỚC";
 
             if (isSolved)
             {
                 StopTimer();
-                MessageBox.Show($"✨ ĐÃ GIẢI XONG!\nTổng số bước: {stepCount}",
-                    "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show($"✨ ĐÃ GIẢI XONG!\nTổng số bước: {stepCount}", "Thành công");
             }
             else
             {
-                MessageBox.Show("❌ KHÔNG TÌM ĐƯỢC LỜI GIẢI!",
-                    "Thất bại", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("❌ KHÔNG TÌM ĐƯỢC LỜI GIẢI!", "Thất bại");
             }
         }
 
@@ -258,12 +241,9 @@ namespace SudokuNOOB
                 for (int c = 0; c < 9; c++)
                 {
                     var cell = sudokuCells[r, c];
-                    bool isDarker = ((r / 3) + (c / 3)) % 2 != 0;
-                    var defaultColor = isDarker ? Color.FromArgb(240, 244, 247) : Color.White;
-
-                    if (cell.BackColor != defaultColor && !cell.ReadOnly)
+                    if (cell.BackColor != Color.FromArgb(240, 244, 247))
                     {
-                        cell.BackColor = defaultColor;
+                        cell.BackColor = Color.White;
                     }
                 }
             }
@@ -277,17 +257,14 @@ namespace SudokuNOOB
 
         #endregion
 
-        #region Sự kiện Cell và Logic Game
+        #region 3. GAME LOGIC
 
         private void Cell_KeyPress(object sender, KeyPressEventArgs e)
         {
-            // Chỉ cho phép số 1-9
             if (!char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar))
             {
                 e.Handled = true;
             }
-
-            // Không cho phép số 0
             if (e.KeyChar == '0')
             {
                 e.Handled = true;
@@ -301,13 +278,8 @@ namespace SudokuNOOB
             TextBox tb = sender as TextBox;
             if (tb == null || string.IsNullOrEmpty(tb.Text) || tb.ReadOnly) return;
 
-            // Bắt đầu đếm giờ khi người chơi nhập số đầu tiên
-            if (!isGameActive)
-            {
-                StartTimer();
-            }
+            if (!isGameActive) StartTimer();
 
-            // Tìm vị trí cell trong lưới
             for (int r = 0; r < 9; r++)
             {
                 for (int c = 0; c < 9; c++)
@@ -323,39 +295,35 @@ namespace SudokuNOOB
 
         private void CheckUserInput(int r, int c, TextBox tb)
         {
-            if (!int.TryParse(tb.Text, out int val)) return;
-
-            if (solutionBoard[r, c] != val)
+            if (int.TryParse(tb.Text, out int val))
             {
-                // Nhập sai
-                mistakesRemaining--;
-                UpdateStatusLabels();
-
-                if (mistakesRemaining <= 0)
+                if (solutionBoard[r, c] != val)
                 {
-                    StopTimer();
-                    MessageBox.Show("❌ Game Over! Bạn đã sai quá 3 lần.",
-                        "Thua cuộc", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    StartNewGame();
+                    mistakesRemaining--;
+                    UpdateStatusLabels();
+
+                    if (mistakesRemaining <= 0)
+                    {
+                        StopTimer();
+                        MessageBox.Show($"❌ Game Over!", "Thua cuộc", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        StartNewGame();
+                    }
+                    else
+                    {
+                        MessageBox.Show($"❌ Sai rồi! Còn {mistakesRemaining} lượt.", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        tb.Text = "";
+                    }
                 }
                 else
                 {
-                    MessageBox.Show($"❌ Sai rồi! Còn {mistakesRemaining} lượt.",
-                        "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    tb.Text = "";
-                }
-            }
-            else
-            {
-                // Nhập đúng
-                tb.ReadOnly = true;
-                tb.ForeColor = Color.FromArgb(39, 174, 96);
+                    tb.ReadOnly = true;
+                    tb.ForeColor = Color.FromArgb(39, 174, 96);
 
-                if (CheckWin())
-                {
-                    StopTimer();
-                    MessageBox.Show($"🎉 Chúc mừng! Bạn đã chiến thắng!\n⏱️ Thời gian: {elapsedSeconds / 60:D2}:{elapsedSeconds % 60:D2}",
-                        "Chiến thắng", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    if (CheckWin())
+                    {
+                        StopTimer();
+                        MessageBox.Show($"🎉 Chiến thắng!", "Chúc mừng", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    }
                 }
             }
         }
@@ -373,8 +341,6 @@ namespace SudokuNOOB
         private void Cell_Leave(object sender, EventArgs e)
         {
             var tb = (TextBox)sender;
-
-            // Tìm vị trí để xác định màu nền mặc định
             for (int r = 0; r < 9; r++)
             {
                 for (int c = 0; c < 9; c++)
@@ -384,15 +350,10 @@ namespace SudokuNOOB
                         bool isDarker = ((r / 3) + (c / 3)) % 2 != 0;
                         tb.BackColor = isDarker ? Color.FromArgb(240, 244, 247) : Color.White;
                         tb.ForeColor = tb.ReadOnly ? ColorTextNormal : Color.FromArgb(41, 128, 185);
-                        return;
                     }
                 }
             }
         }
-
-        #endregion
-
-        #region Tạo Game Mới
 
         private void StartNewGame()
         {
@@ -416,7 +377,6 @@ namespace SudokuNOOB
 
         private void GenerateCompleteSudoku()
         {
-            // Khởi tạo bảng rỗng
             for (int i = 0; i < 9; i++)
             {
                 for (int j = 0; j < 9; j++)
@@ -424,24 +384,18 @@ namespace SudokuNOOB
                     solutionBoard[i, j] = 0;
                 }
             }
-
-            // Điền đầy bảng bằng backtracking
             FillBoard(0, 0);
         }
 
         private bool FillBoard(int row, int col)
         {
-            // Chuyển sang hàng tiếp theo
             if (col == 9)
             {
                 row++;
                 col = 0;
             }
-
-            // Hoàn thành
             if (row == 9) return true;
 
-            // Tạo danh sách số ngẫu nhiên
             List<int> nums = new List<int> { 1, 2, 3, 4, 5, 6, 7, 8, 9 };
             ShuffleList(nums);
 
@@ -450,36 +404,28 @@ namespace SudokuNOOB
                 if (IsValidPlacement(row, col, num))
                 {
                     solutionBoard[row, col] = num;
-
-                    if (FillBoard(row, col + 1))
-                    {
-                        return true;
-                    }
-
+                    if (FillBoard(row, col + 1)) return true;
                     solutionBoard[row, col] = 0;
                 }
             }
-
             return false;
         }
 
         private bool IsValidPlacement(int row, int col, int num)
         {
-            // Kiểm tra hàng
             for (int c = 0; c < 9; c++)
             {
                 if (solutionBoard[row, c] == num) return false;
             }
 
-            // Kiểm tra cột
             for (int r = 0; r < 9; r++)
             {
                 if (solutionBoard[r, col] == num) return false;
             }
 
-            // Kiểm tra khối 3x3
             int startR = (row / 3) * 3;
             int startC = (col / 3) * 3;
+
             for (int r = startR; r < startR + 3; r++)
             {
                 for (int c = startC; c < startC + 3; c++)
@@ -487,7 +433,6 @@ namespace SudokuNOOB
                     if (solutionBoard[r, c] == num) return false;
                 }
             }
-
             return true;
         }
 
@@ -504,45 +449,39 @@ namespace SudokuNOOB
             }
         }
 
-        private int GetCellsToRemove()
+        private int GetCellsToRemove() => currentDifficulty switch
         {
-            return currentDifficulty switch
-            {
-                "Dễ" => 30,
-                "Trung Bình" => 40,
-                "Khó" => 50,
-                "Chuyên Gia" => 55,
-                _ => 40
-            };
-        }
+            "Dễ" => 30,
+            "Trung Bình" => 40,
+            "Khó" => 50,
+            "Chuyên Gia" => 55,
+            _ => 40
+        };
 
         private void RemoveNumbers(int count)
         {
-            // Tạo danh sách tất cả các vị trí
-            List<(int, int)> positions = new List<(int, int)>();
+            List<(int, int)> pos = new List<(int, int)>();
             for (int r = 0; r < 9; r++)
             {
                 for (int c = 0; c < 9; c++)
                 {
-                    positions.Add((r, c));
+                    pos.Add((r, c));
                 }
             }
 
-            // Xáo trộn danh sách
-            int n = positions.Count;
+            int n = pos.Count;
             while (n > 1)
             {
                 n--;
                 int k = random.Next(n + 1);
-                var v = positions[k];
-                positions[k] = positions[n];
-                positions[n] = v;
+                var v = pos[k];
+                pos[k] = pos[n];
+                pos[n] = v;
             }
 
-            // Xóa số lượng ô theo yêu cầu
-            for (int i = 0; i < count && i < positions.Count; i++)
+            for (int i = 0; i < count && i < pos.Count; i++)
             {
-                initialBoard[positions[i].Item1, positions[i].Item2] = 0;
+                initialBoard[pos[i].Item1, pos[i].Item2] = 0;
             }
         }
 
@@ -552,76 +491,57 @@ namespace SudokuNOOB
             {
                 for (int c = 0; c < 9; c++)
                 {
-                    var cell = sudokuCells[r, c];
-                    bool isDarker = ((r / 3) + (c / 3)) % 2 != 0;
-
                     if (initialBoard[r, c] != 0)
                     {
-                        // Ô có sẵn đề bài
-                        cell.Text = initialBoard[r, c].ToString();
-                        cell.ReadOnly = true;
-                        cell.ForeColor = ColorTextNormal;
+                        sudokuCells[r, c].Text = initialBoard[r, c].ToString();
+                        sudokuCells[r, c].ReadOnly = true;
+                        sudokuCells[r, c].ForeColor = ColorTextNormal;
                     }
                     else
                     {
-                        // Ô trống cho người chơi điền
-                        cell.Text = "";
-                        cell.ReadOnly = false;
-                        cell.ForeColor = Color.FromArgb(41, 128, 185);
+                        sudokuCells[r, c].Text = "";
+                        sudokuCells[r, c].ReadOnly = false;
+                        sudokuCells[r, c].ForeColor = Color.FromArgb(41, 128, 185);
                     }
 
-                    cell.BackColor = isDarker ? Color.FromArgb(240, 244, 247) : Color.White;
+                    bool isDarker = ((r / 3) + (c / 3)) % 2 != 0;
+                    sudokuCells[r, c].BackColor = isDarker ? Color.FromArgb(240, 244, 247) : Color.White;
                 }
             }
         }
 
-        #endregion
-
-        #region Xử lý nút bấm
-
         private void btnHint_Click(object sender, EventArgs e)
         {
-            if (hintsRemaining <= 0)
+            if (hintsRemaining > 0)
             {
-                MessageBox.Show("❌ Bạn đã hết lượt gợi ý!",
-                    "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                return;
-            }
+                if (!isGameActive) StartTimer();
 
-            if (!isGameActive)
-            {
-                StartTimer();
-            }
-
-            // Tìm các ô trống
-            List<(int, int)> emptyCells = new List<(int, int)>();
-            for (int r = 0; r < 9; r++)
-            {
-                for (int c = 0; c < 9; c++)
+                List<(int, int)> empty = new List<(int, int)>();
+                for (int r = 0; r < 9; r++)
                 {
-                    if (string.IsNullOrEmpty(sudokuCells[r, c].Text))
+                    for (int c = 0; c < 9; c++)
                     {
-                        emptyCells.Add((r, c));
+                        if (string.IsNullOrEmpty(sudokuCells[r, c].Text))
+                        {
+                            empty.Add((r, c));
+                        }
                     }
                 }
-            }
 
-            if (emptyCells.Count > 0)
-            {
-                var cell = emptyCells[random.Next(emptyCells.Count)];
-                sudokuCells[cell.Item1, cell.Item2].Text = solutionBoard[cell.Item1, cell.Item2].ToString();
-                sudokuCells[cell.Item1, cell.Item2].ForeColor = Color.Orange;
-                sudokuCells[cell.Item1, cell.Item2].ReadOnly = true;
-
-                hintsRemaining--;
-                UpdateStatusLabels();
+                if (empty.Count > 0)
+                {
+                    var cell = empty[random.Next(empty.Count)];
+                    sudokuCells[cell.Item1, cell.Item2].Text = solutionBoard[cell.Item1, cell.Item2].ToString();
+                    sudokuCells[cell.Item1, cell.Item2].ForeColor = Color.Orange;
+                    hintsRemaining--;
+                    UpdateStatusLabels();
+                }
             }
         }
 
         private void btnNewGame_Click(object sender, EventArgs e)
         {
-            if (MessageBox.Show("Bạn có chắc muốn chơi lại từ đầu?",
-                "Xác nhận", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+            if (MessageBox.Show("Chơi lại từ đầu?", "Xác nhận", MessageBoxButtons.YesNo) == DialogResult.Yes)
             {
                 StartNewGame();
             }
@@ -629,28 +549,17 @@ namespace SudokuNOOB
 
         private void cmbDifficulty_SelectedIndexChanged(object sender, EventArgs e)
         {
-            string oldDifficulty = currentDifficulty;
+            string old = currentDifficulty;
             currentDifficulty = cmbDifficulty.SelectedItem?.ToString() ?? "Trung Bình";
 
-            if (oldDifficulty != currentDifficulty)
+            if (old != currentDifficulty)
             {
-                if (MessageBox.Show("Thay đổi độ khó sẽ bắt đầu game mới. Bạn có đồng ý?",
-                    "Xác nhận", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+                if (MessageBox.Show("Đổi độ khó sẽ reset game?", "Xác nhận", MessageBoxButtons.YesNo) == DialogResult.Yes)
                 {
                     StartNewGame();
                 }
-                else
-                {
-                    // Khôi phục độ khó cũ
-                    cmbDifficulty.SelectedItem = oldDifficulty;
-                    currentDifficulty = oldDifficulty;
-                }
             }
         }
-
-        #endregion
-
-        #region Timer và trạng thái
 
         private void StartTimer()
         {
@@ -700,10 +609,7 @@ namespace SudokuNOOB
             {
                 for (int c = 0; c < 9; c++)
                 {
-                    if (string.IsNullOrEmpty(sudokuCells[r, c].Text))
-                    {
-                        return false;
-                    }
+                    if (string.IsNullOrEmpty(sudokuCells[r, c].Text)) return false;
                 }
             }
             return true;
@@ -711,4 +617,4 @@ namespace SudokuNOOB
 
         #endregion
     }
-}    
+}

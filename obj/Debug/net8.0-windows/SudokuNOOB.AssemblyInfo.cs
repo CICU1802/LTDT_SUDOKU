@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("SudokuNOOB")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+41c60be01b146f952634480b64aabdc3c4b78c0b")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+8560900b334796f612101ca012f48fe37ed339ea")]
 [assembly: System.Reflection.AssemblyProductAttribute("SudokuNOOB")]
 [assembly: System.Reflection.AssemblyTitleAttribute("SudokuNOOB")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
